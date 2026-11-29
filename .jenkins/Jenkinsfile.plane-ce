@@ -61,7 +61,6 @@ spec:
         - { name: harbor-ci, mountPath: /var/run/secrets/cloudhandstack/harbor-ci, readOnly: true }
         - { name: cosign-key, mountPath: /var/run/secrets/cloudhandstack/cosign, readOnly: true }
         - { name: buildkit-socket, mountPath: /run/user/1000/buildkit }
-        - { name: buildkit-state, mountPath: /home/jenkins/.buildkit-state }
         - { name: trivy-cache, mountPath: /home/jenkins/.cache/trivy }
     - name: buildkitd
       image: harbor.yunxilu.com/cloudhandstack/mirror/buildkit:v0.33.0-rootless@sha256:9391745530c1812ca16a14554813268c3472953f12a060494efc86b9bc4b0e53
@@ -362,15 +361,20 @@ PY
 
     stage('Build immutable images') {
       steps {
+        container('buildkitd') {
+          sh '''
+            set -eu
+            if [ -d /home/user/.local/share/buildkit/runc-native ]; then
+              echo "Reclaiming orphan runc-native snapshots before overlayfs build..."
+              df -h /home/user/.local/share/buildkit
+              rootlesskit rm -rf /home/user/.local/share/buildkit/runc-native || true
+              df -h /home/user/.local/share/buildkit
+            fi
+          '''
+        }
         sh '''
           set -eu
           export PATH="$WORKSPACE/.jenkins/bin:$PATH"
-          if [ -d /home/jenkins/.buildkit-state/runc-native ]; then
-            echo "Reclaiming orphan runc-native snapshots before overlayfs build..."
-            df -h /home/jenkins/.buildkit-state
-            rm -rf /home/jenkins/.buildkit-state/runc-native
-            df -h /home/jenkins/.buildkit-state
-          fi
           .jenkins/scripts/build-plane-images.sh .plane-release
         '''
       }
