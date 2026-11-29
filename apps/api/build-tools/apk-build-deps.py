@@ -590,7 +590,7 @@ class Build:
         self.bind_control(metadata, self.snapshot()[1])
         self.phase('pip', 1800)
         pre_pip = self.snapshot()
-        self.call(['pip', 'install', '-r', 'requirements.txt', '--compile', '--no-cache-dir'])
+        self.call(['pip', 'install', '--default-timeout', '180', '--retries', '10', '-r', 'requirements.txt', '--compile', '--no-cache-dir'])
         self.unchanged(pre_pip)
         self.phase('delete', 300)
         removal = self.solve(metadata, installed, delete=True, offline=True)
