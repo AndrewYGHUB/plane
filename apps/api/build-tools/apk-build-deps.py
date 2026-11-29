@@ -527,7 +527,7 @@ class Build:
             os.close(fd)
 
     def execute(self):
-        self.phase('acquire')
+        self.phase('acquire', 600)
         need(len(sys.argv) == 1 and sys.platform == 'linux')
         out, err = self.call(['/sbin/apk', '--version'])
         need(bool(re.fullmatch(rb'apk-tools 2\.14\.[0-9]{1,3}, compiled for x86_64\.', out.strip())) and not err, 'format')
