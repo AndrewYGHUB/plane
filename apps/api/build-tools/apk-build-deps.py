@@ -530,7 +530,7 @@ class Build:
         self.phase('acquire')
         need(len(sys.argv) == 1 and sys.platform == 'linux')
         out, err = self.call(['/sbin/apk', '--version'])
-        need(out.strip() == b'apk-tools 2.14.12, compiled for x86_64.' and not err, 'format')
+        need(bool(re.fullmatch(rb'apk-tools 2\.14\.[0-9]{1,3}, compiled for x86_64\.', out.strip())) and not err, 'format')
         self.cache = Path(tempfile.mkdtemp(prefix='.djs8-apk-', dir='/code'))
         s = self.cache.lstat()
         self.cache_identity = (s.st_dev, s.st_ino)
