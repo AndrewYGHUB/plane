@@ -56,7 +56,7 @@ spec:
         appArmorProfile: { type: Unconfined }
       resources:
         requests: { cpu: '100m', memory: '2Gi', ephemeral-storage: '1Gi' }
-        limits: { cpu: '1', memory: '3584Mi', ephemeral-storage: '9728Mi' }
+        limits: { cpu: '1', memory: '2560Mi', ephemeral-storage: '9728Mi' }
       volumeMounts:
         - { name: harbor-ci, mountPath: /var/run/secrets/cloudhandstack/harbor-ci, readOnly: true }
         - { name: cosign-key, mountPath: /var/run/secrets/cloudhandstack/cosign, readOnly: true }
@@ -97,7 +97,7 @@ spec:
         failureThreshold: 3
       resources:
         requests: { cpu: '100m', memory: '1Gi', ephemeral-storage: '2Gi' }
-        limits: { cpu: '2750m', memory: '8Gi', ephemeral-storage: '20Gi' }
+        limits: { cpu: '2750m', memory: '6Gi', ephemeral-storage: '20Gi' }
       volumeMounts:
         - { name: buildkit-socket, mountPath: /run/user/1000/buildkit }
         - { name: buildkit-state, mountPath: /home/user/.local/share/buildkit }
